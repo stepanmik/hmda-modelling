@@ -4,7 +4,6 @@ import sys, pickle, time
 from trn_common import *
 from frozen_models import *
 from sklearn.ensemble import HistGradientBoostingClassifier as HGB
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else 2024
 TAG = f"uncert_{YEAR}"; t0 = time.time(); rng = np.random.RandomState(SEED)
 res = pickle.load(open("models_2023.pkl", "rb")); d = load(YEAR); y = d.y.values.astype(float)
@@ -63,12 +62,4 @@ R["agreement"] = {f"boost_vs_{m}": dict(mean_abs_diff_pp=float(np.abs(P["boost"]
                   flag_overlap=float((flag["boost"] & flag[m]).sum() / flag["boost"].sum()), corr=float(np.corrcoef(P["boost"], P[m])[0, 1])) for m in ["gam", "enet", "logit"]}
 json.dump(R, open(OUT / f"{TAG}.json", "w"), indent=1, default=float)
 
-fig, ax = plt.subplots(1, 3, figsize=(10.5, 3.0), dpi=200)
-ax[0].errorbar(cal.pred, cal.obs, yerr=[cal.obs - cal.lo, cal.hi - cal.obs], fmt="o", ms=3, lw=.9, color="#1f5fa8"); ax[0].plot([0, .8], [0, .8], "k:", lw=.7)
-ax[0].set_xlabel("předpověď championa (decily)"); ax[0].set_ylabel("pozorované zamítnutí (95 % CI po bankách)"); ax[0].set_title("Kalibrace s intervaly", fontsize=8)
-zb = lender_z(y, P["boost"], gc)[0]; zg = lender_z(y, P["gam"], gc)[0]
-ax[1].hist(zb, bins=np.linspace(-8, 8, 41), histtype="step", color="#1f5fa8", label="boosting"); ax[1].hist(zg, bins=np.linspace(-8, 8, 41), histtype="step", color="#c8602d", label="GAM s interceptem banky")
-ax[1].axvspan(-1.645, 1.645, color="#dddddd", alpha=.5, lw=0); ax[1].set_xlabel("(pozorováno − očekáváno) / SD u banky"); ax[1].set_ylabel("počet bank"); ax[1].legend(fontsize=6, frameon=False); ax[1].set_title("Interval pro počet zamítnutí u banky", fontsize=8)
-ax[2].hist(hi90 - lo90, bins=40, color="#1f5fa8", alpha=.8); ax[2].set_xlabel("šířka 90 % intervalu z 20 refitů (p. b. /100)"); ax[2].set_ylabel("počet žádostí"); ax[2].set_title("Rozptyl championa při refitu", fontsize=8)
-for a in ax: a.tick_params(labelsize=6); a.xaxis.label.set_size(7); a.yaxis.label.set_size(7); a.spines[["top", "right"]].set_visible(False)
-plt.tight_layout(); plt.savefig(OUT / f"{TAG}_obrazek.png"); print("hotovo", round(time.time() - t0), "s")
+print("hotovo", round(time.time() - t0), "s")

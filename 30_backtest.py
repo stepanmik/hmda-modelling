@@ -1,14 +1,13 @@
 """Model Assurance, část I: backtest zmrazených kandidátů na testovacích datech a registr testů T01-T08 podle test_plan.md.
 Spuštění:  python 30_backtest.py 2024      (ostře, jen jednou)
            python 30_backtest.py 2023      (ladicí běh na tréninkových datech: jen ověření mechaniky, výsledky nejsou test)
-Výstupy: vysledky/assure_<rok>_*.json|csv|png, predikce v predikce_<rok>.npz
+Výstupy: vysledky/assure_<rok>_*.json|csv, predikce v predikce_<rok>.npz
 """
 import sys, pickle
 from trn_common import *
 from frozen_models import *
 from sklearn.metrics import roc_auc_score
 from sklearn.linear_model import LogisticRegression
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 
 YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else 2024
 TAG = f"assure_{YEAR}"
@@ -190,21 +189,8 @@ out["register"] = reg
 json.dump(out, open(OUT / f"{TAG}.json", "w"), indent=1, default=float)
 np.savez_compressed(f"predikce_{YEAR}.npz", y=y, lei=d.lei.values.astype(str), **{k_: v for k_, v in P.items()})
 
-# ---- chyby jako rozdělení: po bankách; spolehlivostní diagram; rezidua
+# ---- chyby jako rozdělení: log-loss po bankách
 per_l = pd.DataFrame({"lei": d.lei, "n": 1, "y": y, **{m: LL[m] for m in ["naive", "logit", "enet", "gam", "boost"]}}).groupby("lei").agg(n=("n", "sum"), y=("y", "mean"), **{m: (m, "mean") for m in ["naive", "logit", "enet", "gam", "boost"]})
 per_l = per_l[per_l.n >= 200]; per_l.to_csv(OUT / f"{TAG}_per_banka.csv")
-fig, ax = plt.subplots(1, 3, figsize=(10.5, 3.1), dpi=200)
-dec = pd.qcut(P["boost"], 10, duplicates="drop")
-for m, c_, lab in [("boost", "#1f5fa8", "champion (boosting)"), ("gam", "#c8602d", "GAM"), ("enet", "#4c9a52", "elastic net"), ("logit", "#888888", "logit DTI+LTV")]:
-    q = pd.qcut(P[m], 10, duplicates="drop"); g_ = pd.DataFrame({"p": P[m], "y": y}).groupby(q, observed=True).mean()
-    ax[0].plot(g_.p, g_.y, "o-", ms=3, lw=1, color=c_, label=lab)
-ax[0].plot([0, 0.8], [0, 0.8], "k:", lw=.7); ax[0].set_xlabel("předpověď (decily)"); ax[0].set_ylabel("pozorované zamítnutí"); ax[0].legend(fontsize=6, frameon=False); ax[0].set_title("Kalibrace na testu", fontsize=8)
-for m, c_ in [("boost", "#1f5fa8"), ("gam", "#c8602d"), ("logit", "#888888"), ("naive", "#cccccc")]:
-    ax[1].hist(per_l[m], bins=np.linspace(0, 1.0, 41), histtype="step", color=c_, lw=1.1, label=m)
-ax[1].set_xlabel("log-loss banky (banky s ≥ 200 žádostmi)"); ax[1].set_ylabel("počet bank"); ax[1].set_title("Chyba po bankách", fontsize=8); ax[1].legend(fontsize=6, frameon=False)
-rr = r5.sort_values("b").reset_index(drop=True); ax[2].errorbar(rr.b * 100, range(len(rr)), xerr=[(rr.b - rr.lo) * 100, (rr.hi - rr.b) * 100], fmt="o", ms=3, lw=.8, color="#1f5fa8")
-ax[2].axvline(0, color="k", lw=.6); [ax[2].axvline(v, color="#c8602d", ls=":", lw=.7) for v in (-10, 10)]
-ax[2].set_yticks(range(len(rr))); ax[2].set_yticklabels((rr.rodina.str[:6] + ": " + rr.segment).tolist(), fontsize=5); ax[2].set_xlabel("zkreslení b (%)"); ax[2].set_title("Zkreslení po segmentech (95 % CI)", fontsize=8)
-for a in ax: a.tick_params(labelsize=6); a.xaxis.label.set_size(7); a.yaxis.label.set_size(7); a.spines[["top", "right"]].set_visible(False)
-plt.tight_layout(); plt.savefig(OUT / f"{TAG}_obrazek.png"); print("hotovo")
+print("hotovo")
 for r in reg: print(r["id"], r["stav"], r["hodnota"], r["statistika"][:110])

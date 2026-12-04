@@ -6,7 +6,6 @@ from frozen_models import *
 from sklearn.ensemble import HistGradientBoostingClassifier as HGB
 from sklearn.metrics import roc_auc_score
 from scipy.stats import ks_2samp
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else 2024
 TAG = f"stress_{YEAR}"; t0 = time.time()
 res = pickle.load(open("models_2023.pkl", "rb")); d23 = load(2023); dn = load(YEAR); R = dict(year=YEAR)
@@ -117,12 +116,4 @@ R["domain_auc"] = float(roc_auc_score(lab[te], dc.predict_proba(Xa.iloc[te])[:, 
 R["lender_mix"] = dict(rate_2023=float(d23.y.mean()), rate_new=float(dn.y.mean()), lenders_2023=int(d23.lei.nunique()), lenders_new=int(dn.lei.nunique()), share_loan_fha_2023=float(d23.fha.mean()), share_loan_fha_new=float(dn.fha.mean()))
 json.dump(R, open(OUT / f"{TAG}.json", "w"), indent=1, default=float)
 
-fig, ax = plt.subplots(1, 3, figsize=(10.5, 3.0), dpi=200); cols = {"boost": "#1f5fa8", "gam": "#c8602d", "enet": "#4c9a52", "logit": "#888888"}
-for a_, c, lab_ in [(ax[0], "dti", "DTI (%)"), (ax[1], "loan_amount", "výše úvěru (USD, log škála)"), (ax[2], "ltv", "LTV (%)")]:
-    g = grids[c]
-    for m in ["boost", "gam", "enet"]: a_.plot(g, prof[c][m], lw=1.3, color=cols[m], label={"boost": "champion", "gam": "GAM", "enet": "elastic net"}[m])
-    s = d23[c].dropna(); a_.axvspan(s.quantile(.01), s.quantile(.99), color="#dddddd", alpha=.5, lw=0)
-    if c == "loan_amount": a_.set_xscale("log")
-    a_.set_xlabel(lab_); a_.set_ylabel("předpověď zamítnutí"); a_.tick_params(labelsize=6); a_.xaxis.label.set_size(7); a_.yaxis.label.set_size(7); a_.spines[["top", "right"]].set_visible(False)
-ax[0].legend(fontsize=6, frameon=False); ax[0].set_title("Šedě: 1.–99. percentil tréninku", fontsize=7.5)
-plt.tight_layout(); plt.savefig(OUT / f"{TAG}_obrazek.png"); print("hotovo", round(time.time() - t0), "s")
+print("hotovo", round(time.time() - t0), "s")

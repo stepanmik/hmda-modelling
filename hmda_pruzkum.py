@@ -1,14 +1,13 @@
 # %% [markdown]
 # # HMDA Florida – průzkum dat (4EK481 Problem Definition Report, část I)
 # Spouštěj po buňkách (Shift+Enter) ve VS Code (Python extension / Jupyter).
-# Potřebuje: pip install pandas pyarrow matplotlib
+# Potřebuje: pip install pandas pyarrow scikit-learn
 # Funguje s libovolnou podmnožinou let v data/ (HMDA_2022_FL.csv, HMDA_2023_FL.csv, HMDA_2024_FL.csv).
 
 # %% Nastavení
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
 DATA = ROOT / "data"
@@ -134,14 +133,6 @@ print("\nloan_amount <= 0:", (df["loan_amount"] <= 0).sum(),
       "| property_value < loan_amount:", (df["property_value"] < df["loan_amount"]).sum())
 # Poznámka: income je v tisících USD; DTI je často řetězec ("<20%", "20%-<30%", "50%-60%", ">60%")
 print(df["debt_to_income_ratio"].value_counts(dropna=False).head(20))
-
-# %% Grafy rozdělení (log škála kvůli šikmosti)
-fig, ax = plt.subplots(1, 3, figsize=(15, 3.5))
-for a, c in zip(ax, ["loan_amount", "income", "property_value"]):
-    x = df[c].dropna()
-    a.hist(np.log10(x[x > 0]), bins=80)
-    a.set_title(f"log10({c})")
-plt.tight_layout(); plt.show()
 
 # %% Okruh 7: populace, výběrové zkreslení
 print(df["lei"].value_counts().head(15))

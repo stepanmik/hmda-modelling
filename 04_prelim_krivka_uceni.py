@@ -1,3 +1,4 @@
+"""Učicí křivka pro Model Development Report I: AUC logitu a boostingu podle počtu trénovacích řádků (2023, CV po bankách)."""
 import numpy as np, pandas as pd, warnings, json
 warnings.filterwarnings("ignore")
 from sklearn.model_selection import GroupKFold
@@ -33,7 +34,6 @@ print("missing %:", d[["dti", "income", "property_value", "ltv"]].isna().mean().
 num = ['l_loan_amount','l_income','l_property_value','ltv','dti','dti_na','loan_term','tract_minority_population_percent','tract_to_msa_income_percentage','loan_type']
 cat = ['derived_dwelling_category','applicant_age','conforming_loan_limit','county_code']
 
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 def lin_matrix(df):
     Z = df[["l_loan_amount", "l_income", "ltv", "dti"]].copy(); Z = Z.fillna(Z.median()); Z["dti_na"] = df.dti_na
     for b, lo, hi in [("d1", 0, 20), ("d2", 20, 36), ("d3", 36, 50), ("d4", 50, 60), ("d5", 60, 999)]:
@@ -55,23 +55,4 @@ for n in ns:
         a["hgb"].append(roc_auc_score(y[te],m.predict_proba(X.iloc[te])[:,1]))
     for k in a: lc[k].append(float(np.mean(a[k])))
     print(n,{k:round(v[-1],4) for k,v in lc.items()},flush=True)
-cc = d[d.loan_type.isin([1, 2])].copy(); cc["fha"]=(cc.loan_type==2).astype(int)
-Zc = lin_matrix(cc).drop(columns=["fha"]); Zc["age_n"]=cc.applicant_age.astype("category").cat.codes
-Zc["minority"]=cc.tract_minority_population_percent.fillna(cc.tract_minority_population_percent.median()); Zc["tract_inc"]=cc.tract_to_msa_income_percentage.fillna(cc.tract_to_msa_income_percentage.median())
-ps=np.zeros(len(cc))
-for tr,te in GroupKFold(5).split(Zc,cc.fha,cc.lei):
-    m=HistGradientBoostingClassifier(max_iter=200,early_stopping=True,random_state=0).fit(Zc.iloc[tr],cc.fha.iloc[tr]); ps[te]=m.predict_proba(Zc.iloc[te])[:,1]
-fig,ax=plt.subplots(1,2,figsize=(7.2,2.2),dpi=200)
-xs=[2000,5000,20000,60000,len(d)*4//5]
-ax[0].plot(xs,lc["hgb"],"o-",color="#1f6f8b",label="Gradient boosting",ms=3.5,lw=1.4)
-ax[0].plot(xs,lc["logit"],"s-",color="#c0562f",label="Logistic (same inputs)",ms=3.5,lw=1.4)
-ax[0].set_xscale("log"); ax[0].set_xlabel("training rows (log scale)",fontsize=7.5); ax[0].set_ylabel("AUC, lender-grouped CV",fontsize=7.5)
-ax[0].set_title("(a) Q2: flexible model keeps gaining with n",fontsize=8,loc="left"); ax[0].legend(fontsize=7,frameon=False); ax[0].tick_params(labelsize=7)
-bins=np.linspace(0,1,41)
-ax[1].hist(ps[cc.fha==0],bins=bins,alpha=.75,color="#1f6f8b",label="conventional",density=True)
-ax[1].hist(ps[cc.fha==1],bins=bins,alpha=.65,color="#c0562f",label="FHA",density=True)
-ax[1].set_yscale("log"); ax[1].set_xlabel("estimated P(FHA | observed covariates)",fontsize=7.5); ax[1].set_ylabel("density (log)",fontsize=7.5)
-ax[1].set_title("(b) Q3: little overlap between FHA and conventional",fontsize=8,loc="left"); ax[1].legend(fontsize=7,frameon=False); ax[1].tick_params(labelsize=7)
-for a_ in ax:
-    a_.spines[["top","right"]].set_visible(False)
-plt.tight_layout(); plt.savefig("fig_prelim.png"); print("saved")
+print("AUC podle počtu trénovacích řádků (lender-grouped CV):", {k: [round(v, 4) for v in vals] for k, vals in lc.items()})
