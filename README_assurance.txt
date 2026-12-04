@@ -9,6 +9,5 @@ Pořadí:
  5) python 40_uncertainty.py       -> část II (~45 min, 20 refitů)
  6) python 50_stress.py            -> část III
  7) python dom_check.py ; python dom2.py  -> kontrola doménového klasifikátoru
- 8) python zpravy/build.py         -> Word zprávy (PDF přes soffice)
 Skripty používají from frozen_models import * kvůli načtení pickle.
 Pomocné moduly z Part II: trn_common.py (load(year)), enet.py, glmm.py.
