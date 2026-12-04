@@ -1,6 +1,6 @@
 """Model Assurance, část I: backtest zmrazených kandidátů na testovacích datech a registr testů T01-T08 podle test_plan.md.
-Spuštění:  python 30_backtest.py 2024      (ostře, jen jednou)
-           python 30_backtest.py 2023      (ladicí běh na tréninkových datech: jen ověření mechaniky, výsledky nejsou test)
+Spuštění:  python 14_backtest.py 2024      (ostře, jen jednou)
+           python 14_backtest.py 2023      (ladicí běh na tréninkových datech: jen ověření mechaniky, výsledky nejsou test)
 Výstupy: vysledky/assure_<rok>_*.json|csv, predikce v predikce_<rok>.npz
 """
 import sys, pickle

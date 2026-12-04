@@ -1,18 +1,20 @@
-"""Q1 (inference): rozdíl v míře zamítnutí Black vs. White, vývojový odhad na 2023 (otázka se pro 2024 zodpoví až při finálním vyhodnocení).
+"""Q1 (inference): rozdíl v míře zamítnutí Black vs. White pro zvolený rok (python 15_q1_inference_rok.py 2024; bez argumentu 2023).
+Verze 10_q1_inference.py s volbou roku; výstup vysledky/q1_inference_<rok>.json.
 Odhadované parametry a standardní chyby:
   (1) rozdíl podílů, bootstrap po bankách (+ naivní SE a clusterově robustní SE jako srovnání)
   (2) logit s fixními efekty banky + předem dané kovariáty (ML, clusterově robustní sandwich SE po bankách), průměrný efekt v p.b. (ATT)
   (3) alternativní kritérium: lineární pravděpodobnostní model s fixními efekty (OLS, čtvercová ztráta), clusterové SE
   (4) smíšený logit: náhodný intercept banky (Laplace), model-based SE
 Kovariáty jsou dány předem (žádný výběr proměnných na datech).
-Pro jiný rok viz 31_q1_inference_year.py (stejný postup s argumentem roku).
 """
 import time
 from trn_common import *
 import glmm
 from sklearn.preprocessing import StandardScaler
 
-d = load(); t0 = time.time()
+import sys
+YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else 2023
+d = load(YEAR); t0 = time.time()
 r = d[d.derived_race.isin(["White", "Black or African American"])].reset_index(drop=True)
 y = r.y.values.astype(float); bl = r.black.values; g = r.lender.astype("category").cat.codes.values; G = g.max() + 1
 print("n", len(r), "Black", bl.sum(), "banky", G)
@@ -110,5 +112,5 @@ out["mixed"] = dict(coef_black=float(rm["b"][1]), odds_ratio=float(np.exp(rm["b"
                     sigma_u=rm["s"], ame_att_pp=ame_mixed(rm["b"], rm["u"]) * 100, info=rm["info"])
 print(out["mixed"], round(time.time() - t0), "s", flush=True)
 out["n"] = int(len(r)); out["n_black"] = int(bl.sum()); out["lenders"] = int(G); out["covariates"] = cols
-json.dump(out, open(OUT / "q1_inference.json", "w"), indent=1, default=float)
+json.dump(out, open(OUT / f"q1_inference_{YEAR}.json", "w"), indent=1, default=float)
 print("hotovo", round(time.time() - t0), "s")

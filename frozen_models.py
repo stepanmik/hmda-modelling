@@ -1,6 +1,7 @@
 """Zmrazení kandidátů (Model Assurance, část I): všechny modely se učí JEN z roku 2023 a ukládají se; nic z 2024 se nenačítá.
 Pipeline každého modelu nese vše, co se učilo z dat (kategorie, uzly splajnů, mediány, standardizaci, seznam bank),
 takže predikce na 2024 používají přesně stejné transformace jako trénink.
+Spouští se přes 13_zmrazeni_modelu.py; tento modul importují skripty 14 a dál.
 """
 import pickle, time
 from trn_common import *
@@ -111,10 +112,3 @@ def predict_all(res, d):
     out["gam_nolender"] = glmm.predict(X, None, dict(b=G["b"], u=G["u"]))      # bez interceptu banky (jako nová banka)
     return out
 
-
-if __name__ == "__main__":
-    d = load(2023)
-    print("2023:", d.shape, "zamítnuto", round(d.y.mean(), 4))
-    res = freeze(d)
-    P = predict_all(res, d)
-    print({k: round(log_loss_(d.y.values, v), 4) for k, v in P.items()})

@@ -1,3 +1,4 @@
+"""Assurance III, doplněk: doménový klasifikátor 2023 vs. 2024 jen z tract proměnných a bez tract proměnných a okresu."""
 import numpy as np, pandas as pd, pickle
 from frozen_models import *
 from sklearn.ensemble import HistGradientBoostingClassifier as HGB

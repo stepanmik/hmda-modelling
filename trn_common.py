@@ -1,7 +1,7 @@
 """Společné funkce pro Model Development Report, část II (HMDA Florida, vzorek "nákup", jen rok 2023).
 
 Rok 2024 se zde NIKDE nenačítá (finální test patří do dalšího bloku).
-Spuštění: python 05_q2_elastic_net.py  (ostatní skripty analogicky); výsledky se ukládají do složky vysledky/.
+Spuštění: python 07_q2_elastic_net.py  (ostatní skripty analogicky); výsledky se ukládají do složky vysledky/.
 """
 import os, json, time, warnings
 from pathlib import Path

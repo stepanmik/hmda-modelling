@@ -1,4 +1,4 @@
-"""Sestaví vzorek 'nákup' 2024 z hrubých dat stejnými pravidly jako 2023 a porovná s hotovým podvzorkem. Žádné modely."""
+"""Kontrola dat: sestaví vzorek 'nákup' 2024 z hrubých dat stejnými pravidly jako 2023 a porovná s hotovým podvzorkem. Žádné modely."""
 import os
 from trn_common import *
 import trn_common
