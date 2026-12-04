@@ -1,0 +1,13 @@
+data/*
+!data/README.md
+vysledky/
+reporty/
+*.pkl
+*.npz
+*.npy
+*.docx
+*.pdf
+__pycache__/
+.claude/
+.vscode/
+_to_delete*/
