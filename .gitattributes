@@ -1,0 +1,3 @@
+# testovací plán je zamčený hashem SHA-256: Git nesmí měnit konce řádků
+test_plan.md -text
+test_plan.sha256.txt -text
