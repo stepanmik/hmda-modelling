@@ -145,7 +145,7 @@ for rank, i in enumerate(o):
 r5["p_holm"] = holm
 def st5(r):
     a = abs(r.b); sig = r.p_holm < 0.05
-    if a < 0.10 or not sig: return "zelená" if a < 0.10 else "oranžová"      # nevýznamné odchylky > 10 % jen upozorní
+    if a < 0.10 or not sig: return "zelená"          # test_plan.md: |b| < 10 % nebo nevýznamné
     return "oranžová" if a <= 0.20 else "červená"
 r5["stav"] = r5.apply(st5, axis=1); r5.to_csv(OUT / f"{TAG}_segmenty.csv", index=False)
 worst = r5.stav.map({"zelená": 0, "oranžová": 1, "červená": 2}).max()

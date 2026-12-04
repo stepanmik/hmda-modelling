@@ -15,4 +15,4 @@ for k, v in cur.items():
     ax[1].plot(x, v, color="#1f5fa8" if int(k) == int(sel) else "#bbbbbb", lw=1.6 if int(k) == int(sel) else .8)
 ax[1].set_ylim(0.30, 0.36); ax[1].set_xlabel("počet stromů B"); ax[1].set_ylabel("CV log-loss"); ax[1].set_title("Boosting: 11 konfigurací (vybraná modře)", fontsize=8)
 for a_ in ax: a_.tick_params(labelsize=7); a_.xaxis.label.set_size(7.5); a_.yaxis.label.set_size(7.5); a_.spines[["top", "right"]].set_visible(False)
-plt.tight_layout(); plt.savefig(HERE.parent / "rep2" / "cv_krivky.png"); print("ok")
+plt.tight_layout(); plt.savefig(OUT / "cv_krivky.png"); print("ok")

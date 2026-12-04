@@ -17,5 +17,7 @@ Data nejsou součástí repozitáře. Skripty čtou `data/tmp_purchase_2023_subs
 Pořadí a časy běhů viz `README_assurance.txt` a `README_cast2.txt`.
 Skripty se spouštějí z kořene repozitáře (`python 30_backtest.py 2024`).
 
+Návaznost: Assurance potřebuje výstupy části II ve `vysledky/`. `frozen_models.py` čte `q2_boost.json`, `q2_enet.json` a `q2_gam.json` (skripty 05–07), `40_uncertainty.py` čte `oof_boost.npy` (06) a `32_q3_2024.py` čte `q3_dml.json` (09). Skripty 30, 40, 50 a `dom*.py` čtou `models_2023.pkl` z `frozen_models.py`.
+
 ## Pozn.
 Testovací rok 2024 se otevírá jednou. Změna modelu po backtestu znamená návrat do Develop a výsledek z 2024 už není poctivý.

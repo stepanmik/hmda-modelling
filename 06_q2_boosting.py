@@ -1,4 +1,4 @@
-"""Q2, kandidát B: gradient boosting (HistGradientBoosting, log-loss). Počet stromů B: early stopping na validačním foldu.
+"""Q2, kandidát B: gradient boosting (HistGradientBoosting, log-loss). Počet stromů B se volí z CV křivky po bankách (early stopping vypnutý).
 Ladění: náhodné prohledávání (learning rate na log škále, hloubka/listy, min. list, L2, podíl příznaků), 5-násobná CV po bankách.
 Pro každou konfiguraci sledujeme validační log-loss po každém stromu (staged_predict_proba) -> křivka B.
 """

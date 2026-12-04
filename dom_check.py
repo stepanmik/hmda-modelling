@@ -3,7 +3,6 @@ from frozen_models import *
 from sklearn.ensemble import HistGradientBoostingClassifier as HGB
 from sklearn.metrics import roc_auc_score
 import trn_common as T
-exec(open("50_stress.py").read().split("# 1)")[0]) if False else None
 res = pickle.load(open("models_2023.pkl","rb"))
 d23 = T.load(2023); dn = T.load(2024)
 td = res["boost"]["td"]
@@ -12,7 +11,8 @@ print(list(Xa.columns))
 perm = np.random.RandomState(42).permutation(len(lab)); tr, te = perm[:int(.7*len(lab))], perm[int(.7*len(lab)):]
 mask = td.mask()
 out={}
-for name, drop in [("vse",[]),("bez_banky",[c for c in Xa.columns if "lei" in c or "lender" in c]),("bez_banky_okresu",[c for c in Xa.columns if "lei" in c or "lender" in c or "county" in c])]:
+# vstupy boostingu neobsahují banku, proto se porovnává jen vliv okresu
+for name, drop in [("vse",[]),("bez_okresu",["county_code"])]:
     cols=[c for c in Xa.columns if c not in drop]
     cm=[m for c,m in zip(Xa.columns,mask) if c in cols]
     m=HGB(max_iter=150,learning_rate=0.1,categorical_features=cm,random_state=42).fit(Xa[cols].iloc[tr],lab[tr])

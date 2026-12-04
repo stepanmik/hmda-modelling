@@ -34,7 +34,6 @@ num = ['l_loan_amount','l_income','l_property_value','ltv','dti','dti_na','loan_
 cat = ['derived_dwelling_category','applicant_age','conforming_loan_limit','county_code']
 
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-Zall = pd.concat([lin_matrix(d) if False else pd.DataFrame(index=d.index)], axis=1)
 def lin_matrix(df):
     Z = df[["l_loan_amount", "l_income", "ltv", "dti"]].copy(); Z = Z.fillna(Z.median()); Z["dti_na"] = df.dti_na
     for b, lo, hi in [("d1", 0, 20), ("d2", 20, 36), ("d3", 36, 50), ("d4", 50, 60), ("d5", 60, 999)]:

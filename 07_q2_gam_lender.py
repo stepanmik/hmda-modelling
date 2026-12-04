@@ -1,6 +1,6 @@
 """Q2, kandidát C: aditivní splajnový logistický model s náhodným interceptem banky (GAM + random intercept).
 Kritérium: Laplaceova aproximace marginální log-věrohodnosti s ridge penalizací splajnů.
-Ladění: počet uzlů splajnu {4, 6} x ridge penalizace {1, 10, 100} (v jednotkách součtu log-věrohodnosti), 5-násobná CV po bankách.
+Ladění: počet uzlů splajnu {4, 6} x ridge penalizace {10, 100} (první běh i 1) (v jednotkách součtu log-věrohodnosti), 5-násobná CV po bankách.
 V CV jsou validační banky NEZNÁMÉ (intercept = 0), což odpovídá nové bance; doplňkově měříme i případ známé banky (náhodné foldy).
 Sigma náhodného interceptu se odhaduje na plných datech; v CV je pevná (kvůli času), v finálním fitu se odhaduje znovu.
 """

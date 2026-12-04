@@ -5,6 +5,7 @@ Odhadované parametry a standardní chyby:
   (3) alternativní kritérium: lineární pravděpodobnostní model s fixními efekty (OLS, čtvercová ztráta), clusterové SE
   (4) smíšený logit: náhodný intercept banky (Laplace), model-based SE
 Kovariáty jsou dány předem (žádný výběr proměnných na datech).
+Pro jiný rok viz 31_q1_inference_year.py (stejný postup s argumentem roku).
 """
 import time
 from trn_common import *

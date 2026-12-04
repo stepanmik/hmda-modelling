@@ -1,4 +1,5 @@
-"""Q1 (inference): rozdíl v míře zamítnutí Black vs. White, vývojový odhad na 2023 (otázka se pro 2024 zodpoví až při finálním vyhodnocení).
+"""Q1 (inference): rozdíl v míře zamítnutí Black vs. White pro zvolený rok (python 31_q1_inference_year.py 2024; bez argumentu 2023).
+Verze 08_q1_inference.py s volbou roku; výstup vysledky/q1_inference_<rok>.json.
 Odhadované parametry a standardní chyby:
   (1) rozdíl podílů, bootstrap po bankách (+ naivní SE a clusterově robustní SE jako srovnání)
   (2) logit s fixními efekty banky + předem dané kovariáty (ML, clusterově robustní sandwich SE po bankách), průměrný efekt v p.b. (ATT)

@@ -20,7 +20,7 @@ COLS = ["lei", "county_code", "conforming_loan_limit", "derived_dwelling_categor
 
 
 def _raw_purchase(year=2023):
-    """Sestaví vzorek 'nákup' z HMDA_2023_FL.csv (stejná pravidla jako v části I)."""
+    """Sestaví vzorek 'nákup' z HMDA_<rok>_FL.csv (stejná pravidla jako v části I)."""
     use = COLS + ["loan_purpose", "occupancy_type", "lien_status", "open-end_line_of_credit", "business_or_commercial_purpose"]
     d = pd.read_csv(DATA / f"HMDA_{year}_FL.csv", usecols=use, dtype=str, keep_default_na=False, low_memory=False)
     k = ((d.loan_purpose == "1") & (d.occupancy_type == "1") & (d.lien_status == "1") & (d["open-end_line_of_credit"] == "2")

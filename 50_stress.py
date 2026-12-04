@@ -29,10 +29,10 @@ R["categories"] = dict(loan_type=sorted(d23.loan_type.unique().tolist()), counti
                        rows_new_lender=float((~dn.lei.isin(set(d23.lei))).mean()))
 
 # 2) případy mimo rozsah: profil předpovědi podél jednoho vstupu při jinak typickém případu
-med = dn[dn.loan_type == "1"].iloc[:0]
 typ = d23[(d23.loan_type == "1")].copy()
 base = typ.iloc[[0]].copy()
-for c, v in dict(dti=36.0, ltv=80.0, income=110000.0, loan_amount=330000.0, property_value=420000.0, loan_term=360.0).items(): base[c] = v
+# pozn.: income je v HMDA v tisících USD (110 = 110 tis. USD), loan_amount a property_value v USD
+for c, v in dict(dti=36.0, ltv=80.0, income=110.0, loan_amount=330000.0, property_value=420000.0, loan_term=360.0).items(): base[c] = v
 base["derived_dwelling_category"] = d23.derived_dwelling_category.mode()[0]; base["applicant_age"] = "35-44"; base["conforming_loan_limit"] = "C"
 base["county_code"] = d23.county_code.mode()[0]; base["loan_type"] = "1"; base["fha"] = 0; base["loan_type_n"] = 1.0
 base["tract_minority_population_percent"] = d23.tract_minority_population_percent.median(); base["tract_to_msa_income_percentage"] = d23.tract_to_msa_income_percentage.median()
@@ -42,12 +42,13 @@ def profile(col, grid, link=None):
     if link: rows = link(rows)
     rows = recompute(rows); P = predict_all(res, rows); return {m: P[m] for m in ["boost", "gam", "enet", "logit"]}
 grids = {"dti": np.linspace(5, 100, 60), "ltv": np.linspace(20, 140, 60),
-         "loan_amount": np.geomspace(5e4, 6e6, 60), "income": np.geomspace(1e4, 3e6, 60)}
-links = {"loan_amount": lambda r: r.assign(ltv=(r.loan_amount / r.property_value * 100).clip(upper=150)) if False else r}
+         "loan_amount": np.geomspace(5e4, 6e6, 60), "income": np.geomspace(10, 3000, 60)}   # příjem v tis. USD
+# při změně výše úvěru se mění i hodnota nemovitosti, aby LTV zůstalo 80 (jinak by vznikaly nekonzistentní vstupy)
+links = {"loan_amount": lambda r: r.assign(property_value=r.loan_amount / 0.8)}
 prof = {c: profile(c, g, links.get(c)) for c, g in grids.items()}
 R["profile_points"] = {c: dict(grid=g.tolist(), **{m: v.tolist() for m, v in prof[c].items()}) for c, g in grids.items()}
 # číselně: jumbo úvěr 3 mil. USD při příjmu 600 tis. USD, DTI 36, LTV 80 (nikdy neviděno v tréninku)
-jum = base.copy(); jum["loan_amount"] = 3.0e6; jum["income"] = 600000.0; jum["property_value"] = 3.75e6; jum = recompute(jum)
+jum = base.copy(); jum["loan_amount"] = 3.0e6; jum["income"] = 600.0; jum["property_value"] = 3.75e6; jum = recompute(jum)
 jj = predict_all(res, jum); R["case_jumbo"] = {m: float(jj[m][0]) for m in ["boost", "gam", "enet", "logit"]}
 typ_ = predict_all(res, base); R["case_typical"] = {m: float(typ_[m][0]) for m in ["boost", "gam", "enet", "logit"]}
 hd = base.copy(); hd["dti"] = 85.0; hd = recompute(hd); h_ = predict_all(res, hd); R["case_dti85"] = {m: float(h_[m][0]) for m in ["boost", "gam", "enet", "logit"]}
@@ -86,7 +87,7 @@ def validate(e, ref=d23, tol=0.05):
     flags["unseen_lender"] = float((~e.lei.isin(set(ref.lei))).mean())
     alarm = [k for k, v in flags.items() if (k in KEY and v > tol) or (k == "dti_missing" and v > 0.05) or (k == "unseen_county" and v > 0.01)]
     return flags, alarm
-broken = {"žádná chyba (2024)": dn, "příjem v tisících místo dolarů": dn.assign(income=dn.income / 1000), "výše úvěru v tisících": dn.assign(loan_amount=dn.loan_amount / 1000),
+broken = {"žádná chyba (2024)": dn, "příjem v dolarech místo tisíců": dn.assign(income=dn.income * 1000), "výše úvěru v tisících": dn.assign(loan_amount=dn.loan_amount / 1000),
           "DTI chybí u všech": dn.assign(dti=np.nan), "příjem chybí u 30 % žádostí": dn.assign(income=dn.income.where(np.random.RandomState(SEED).rand(len(dn)) > .3))}
 R["broken"] = {}
 for k, e in broken.items():
