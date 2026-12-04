@@ -8,12 +8,13 @@ Semestrální projekt (P. Tomanová): nákupní hypotéky, Florida. Trénink 202
 - `trn_common.py`, `enet.py`, `glmm.py` – sdílené moduly (načtení dat, vlastní FISTA elastic-net, Laplaceův logit s náhodným interceptem)
 - `frozen_models.py`, `test_plan.md`, `test_plan.sha256.txt`, `30_backtest.py`, `31`–`32` – Model Assurance I (zmrazení modelů na 2023, plán zamčený hashem před otevřením 2024)
 - `40_uncertainty.py` – Assurance II; `50_stress.py`, `dom_check.py`, `dom2.py` – Assurance III
-- `predchozi_projekty/` – Seminar 0 (4EK481)
-- `zpravy/build.py` – generování Word zpráv Assurance
+- `build_2024.py` – kontrola: sestavení vzorku „nákup“ 2024 z hrubých dat a porovnání s hotovým podvzorkem
+- `hmda_common.py` – sdílené cesty a konstanty pro notebooky 01–03; `hmda_pruzkum.py` – průzkum dat (Problem Definition Report)
 
 ## Reprodukce
 Python 3.13, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.3, scipy 1.18.1; seed 42.
-Data viz `data/README.md`. Pořadí a časy běhů viz `README_assurance.txt` a `README_cast2.txt`.
+Data nejsou součástí repozitáře. Skripty čtou `data/tmp_purchase_2023_subset.csv` a `data/tmp_purchase_2024_subset.csv`, příp. surové `data/HMDA_<rok>_FL.csv` (veřejně ke stažení z FFIEC HMDA Data Browser). Výstupy se ukládají do `vysledky/`, která se vytvoří při běhu.
+Pořadí a časy běhů viz `README_assurance.txt` a `README_cast2.txt`.
 Skripty se spouštějí z kořene repozitáře (`python 30_backtest.py 2024`).
 
 ## Pozn.
